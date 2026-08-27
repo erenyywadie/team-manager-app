@@ -1,0 +1,102 @@
+<div class="container">
+  <h1>Team Manager</h1>
+
+  <!-- Add Member Form -->
+  <div class="form-section">
+    <h2>Add New Member</h2>
+
+    <input
+      type="text"
+      placeholder="Name"
+      [(ngModel)]="newMember.name"
+      name="name"
+    />
+
+    <input
+      type="number"
+      placeholder="Age"
+      [(ngModel)]="newMember.age"
+      name="age"
+    />
+
+    <select [(ngModel)]="newMember.department" name="department">
+      @for (dept of departments; track dept) {
+        <option [value]="dept">{{ dept }}</option>
+      }
+    </select>
+
+    <label>
+      Available:
+      <input type="checkbox" [(ngModel)]="newMember.available" name="available" />
+    </label>
+
+    <button (click)="addMember()">Add Member</button>
+
+    @if (errorMessage) {
+      <p class="error">{{ errorMessage }}</p>
+    }
+  </div>
+
+  <!-- Filter Section -->
+  <div class="filter-section">
+    <label>
+      Filter by Department:
+      <select [(ngModel)]="selectedDepartment" name="filterDept">
+        <option value="All">All Departments</option>
+        @for (dept of departments; track dept) {
+          <option [value]="dept">{{ dept }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <!-- View Mode Selector -->
+  <div class="view-selector">
+    <label>
+      View Mode:
+      <select [(ngModel)]="viewMode" name="viewMode">
+        <option value="card">Card View</option>
+        <option value="list">List View</option>
+      </select>
+    </label>
+  </div>
+
+  <!-- Empty State -->
+  @if (members.length === 0) {
+    <p class="empty-state">No members yet. Add your first team member above!</p>
+  } @else if (filteredMembers.length === 0) {
+    <p class="empty-state">No members match this filter.</p>
+  } @else {
+
+    <!-- Members Display -->
+    @switch (viewMode) {
+
+      @case ('card') {
+        <div class="cards-container">
+          @for (member of filteredMembers; track member.name) {
+            <div class="card" [class.unavailable]="!member.available">
+              <p><strong>Name:</strong> {{ member.name }}</p>
+              <p><strong>Age:</strong> {{ member.age }}</p>
+              <p><strong>Department:</strong> {{ member.department }}</p>
+              <p><strong>Status:</strong> {{ member.available ? 'Available' : 'Unavailable' }}</p>
+              <button (click)="toggleAvailability(member)">Toggle Status</button>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('list') {
+        <ul class="list-view">
+          @for (member of filteredMembers; track member.name) {
+            <li>
+              {{ member.name }} - {{ member.department }} -
+              {{ member.available ? '✔️' : '❌' }}
+              <button (click)="toggleAvailability(member)">Toggle</button>
+            </li>
+          }
+        </ul>
+      }
+
+    }
+  }
+</div>
